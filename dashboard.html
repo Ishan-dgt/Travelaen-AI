@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dashboard — TravelGen AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css"/>
+  <link rel="stylesheet" href="assets/css/animations.css"/>
+  <link rel="stylesheet" href="assets/css/pages.css"/>
+</head>
+<body>
+<canvas id="particles-canvas"></canvas><div class="cyber-grid"></div>
+<div id="scroll-progress"></div><div id="toast-container"></div>
+
+<nav id="navbar">
+  <a class="nav-logo" href="index.html"><div class="nav-logo-icon">✈</div><div class="nav-logo-text">Travel<span>Gen</span> AI</div></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Home</a>
+    <a class="nav-link" href="flights.html">✈ Flights</a>
+    <a class="nav-link" href="trains.html">🚂 Trains</a>
+    <a class="nav-link" href="buses.html">🚌 Tours</a>
+    <a class="nav-link" href="analytics.html">📊 Analytics</a>
+    <a class="nav-link active" href="dashboard.html">Dashboard</a>
+    <a class="nav-link" href="admin.html">Admin</a>
+    <a class="nav-link" href="contact.html">Contact</a>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:8px">
+      <button class="btn-sm btn-ghost" id="dark-toggle" style="font-size:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px" onclick="toggleDarkMode()">🌙</button>
+      <a class="nav-cta" href="payment.html">Book Now</a>
+    </div>
+  </div>
+  <button id="hamburger-btn" onclick="toggleMobile()">☰</button>
+</nav>
+<div id="mobile-drawer"><a class="nav-link" href="index.html">Home</a><a class="nav-link" href="flights.html">Flights</a><a class="nav-link" href="trains.html">Trains</a></div>
+
+<div class="dashboard-layout" style="margin-top:64px">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div style="padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:8px">
+      <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">IS</div>
+      <div><div style="font-weight:700;font-size:13px">Ishan Sharma</div><div style="font-size:11px;color:var(--text-muted)">Gold Member</div></div>
+    </div>
+    <div class="sidebar-section">Main</div>
+    <button class="sidebar-link active" onclick="switchDash('overview',this)"><i class="fas fa-th-large"></i> Overview</button>
+    <button class="sidebar-link" onclick="switchDash('bookings',this)"><i class="fas fa-ticket-alt"></i> My Bookings <span class="sidebar-badge">3</span></button>
+    <button class="sidebar-link" onclick="switchDash('wallet',this)"><i class="fas fa-wallet"></i> Wallet & Points</button>
+    <div class="sidebar-section">Travel</div>
+    <a class="sidebar-link" href="flights.html"><i class="fas fa-plane"></i> Book Flight</a>
+    <a class="sidebar-link" href="trains.html"><i class="fas fa-train"></i> Book Train</a>
+    <a class="sidebar-link" href="buses.html"><i class="fas fa-bus"></i> Book Tour</a>
+    <div class="sidebar-section">Account</div>
+    <button class="sidebar-link" onclick="switchDash('profile',this)"><i class="fas fa-user"></i> Profile</button>
+    <a class="sidebar-link" href="index.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+
+  <!-- Main content -->
+  <div class="dash-main">
+    <!-- Overview -->
+    <div id="dash-overview">
+      <div style="margin-bottom:24px"><div style="font-size:12px;color:var(--text-muted)">Good morning,</div><div style="font-family:var(--font-display);font-size:24px;font-weight:700">Ishan Sharma ✦</div></div>
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-icon">✈</div><div class="kpi-val" style="background:linear-gradient(135deg,var(--cyan),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">12</div><div class="kpi-label">Total Trips</div><div class="kpi-delta delta-up">↑ 3 this year</div></div>
+        <div class="kpi-card"><div class="kpi-icon">🏆</div><div class="kpi-val" style="color:var(--cyan)">4,820</div><div class="kpi-label">Reward Points</div><div class="kpi-delta delta-up">↑ 320 this month</div></div>
+        <div class="kpi-card"><div class="kpi-icon">💰</div><div class="kpi-val" style="color:var(--green)">₹8,460</div><div class="kpi-label">Total Savings</div><div class="kpi-delta delta-up">↑ ₹1,200 vs avg</div></div>
+        <div class="kpi-card"><div class="kpi-icon">🌍</div><div class="kpi-val" style="color:var(--purple)">7</div><div class="kpi-label">Countries Visited</div><div class="kpi-delta">Last: Japan 🗾</div></div>
+      </div>
+      <div class="grid-2" style="margin-top:20px;margin-bottom:20px">
+        <div class="chart-card"><div class="chart-title">Travel Spend 2025 <span class="badge badge-cyan">₹36,240</span></div><canvas id="spend-chart" height="200"></canvas></div>
+        <div class="chart-card"><div class="chart-title">Booking Mix <span class="badge badge-purple">12 trips</span></div><canvas id="mix-chart" height="200"></canvas></div>
+      </div>
+      <div class="card" style="padding:20px">
+        <div style="font-weight:700;font-size:14px;margin-bottom:16px">🗓 Upcoming Trips</div>
+        <table class="booking-table">
+          <thead><tr><th>Route</th><th>Date</th><th>Type</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><strong>DEL → BOM</strong><div style="font-size:11px;color:var(--text-muted)">IndiGo 6E-208</div></td><td>Jun 15, 2025</td><td><span class="badge badge-cyan">Flight</span></td><td><span class="badge badge-green">Confirmed</span></td><td><a href="flights.html" class="btn-sm btn-cyan">View →</a></td></tr>
+            <tr><td><strong>Mumbai Rajdhani</strong><div style="font-size:11px;color:var(--text-muted)">12951 · 3A</div></td><td>Jul 02, 2025</td><td><span class="badge badge-purple">Train</span></td><td><span class="badge badge-green">Confirmed</span></td><td><a href="trains.html" class="btn-sm btn-ghost">PNR →</a></td></tr>
+            <tr><td><strong>Goa Holiday</strong><div style="font-size:11px;color:var(--text-muted)">5N/6D Package</div></td><td>Aug 12, 2025</td><td><span class="badge badge-orange">Tour</span></td><td><span class="badge badge-orange">Pending</span></td><td><a href="payment.html" class="btn-sm btn-ghost">Pay →</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Bookings -->
+    <div id="dash-bookings" style="display:none">
+      <div style="font-family:var(--font-display);font-size:22px;font-weight:700;margin-bottom:20px">My Bookings</div>
+      <div class="tab-bar" style="margin-bottom:20px"><button class="tab-btn active">All</button><button class="tab-btn">Flights</button><button class="tab-btn">Trains</button><button class="tab-btn">Tours</button></div>
+      <div id="bookings-list"></div>
+    </div>
+
+    <!-- Wallet -->
+    <div id="dash-wallet" style="display:none">
+      <div style="font-family:var(--font-display);font-size:22px;font-weight:700;margin-bottom:20px">Wallet & Rewards</div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card" style="background:linear-gradient(135deg,rgba(0,245,255,0.08),rgba(0,128,255,0.05));border-color:rgba(0,245,255,0.2);padding:24px">
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px">TravelGen Wallet</div>
+          <div style="font-family:var(--font-display);font-size:32px;font-weight:800;color:var(--cyan)">₹2,450</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:6px">Available Balance</div>
+          <button class="btn-sm btn-cyan" style="margin-top:16px" onclick="showToast('💳 Add Money coming soon!','info')">+ Add Money</button>
+        </div>
+        <div class="card" style="background:linear-gradient(135deg,rgba(191,0,255,0.08),rgba(255,0,128,0.05));border-color:rgba(191,0,255,0.2);padding:24px">
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px">Reward Points</div>
+          <div style="font-family:var(--font-display);font-size:32px;font-weight:800;color:var(--purple)">4,820</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:6px">Worth ₹482</div>
+          <button class="btn-sm btn-purple" style="margin-top:16px" onclick="showToast('🎁 Redeem coming soon!','info')">Redeem Points</button>
+        </div>
+      </div>
+      <div class="chart-card"><div class="chart-title">Points Activity</div><canvas id="points-chart" height="200"></canvas></div>
+    </div>
+
+    <!-- Profile -->
+    <div id="dash-profile" style="display:none">
+      <div style="font-family:var(--font-display);font-size:22px;font-weight:700;margin-bottom:20px">My Profile</div>
+      <div class="card" style="padding:24px;max-width:600px">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+          <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800">IS</div>
+          <div><div style="font-family:var(--font-display);font-size:20px;font-weight:700">Ishan Sharma</div><div style="font-size:13px;color:var(--text-muted)">Gold Member · Joined 2024</div></div>
+          <button class="btn-sm btn-ghost" style="margin-left:auto">Edit</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" value="Ishan Sharma"/></div>
+          <div class="form-group"><label class="form-label">Mobile</label><input class="form-input" value="+91 9876543210"/></div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" value="ishan@email.com"/></div>
+          <div class="form-group"><label class="form-label">City</label><input class="form-input" value="Kolkata, WB"/></div>
+        </div>
+        <button class="btn-primary" style="margin-top:20px" onclick="showToast('✅ Profile updated!','success')">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script>initDashboard();</script>
+</body></html>

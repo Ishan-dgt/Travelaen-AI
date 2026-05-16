@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>TravelGen AI — Travel Reimagined</title>
+  <meta name="description" content="AI-powered flight, train and bus booking platform for India and the world."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css"/>
+  <link rel="stylesheet" href="assets/css/animations.css"/>
+  <link rel="stylesheet" href="assets/css/pages.css"/>
+</head>
+<body>
+<!-- Backgrounds -->
+<canvas id="particles-canvas"></canvas>
+<div class="cyber-grid"></div>
+<div id="scroll-progress"></div>
+<div id="toast-container"></div>
+
+<!-- Navbar -->
+<nav id="navbar">
+  <a class="nav-logo" href="index.html">
+    <div class="nav-logo-icon">✈</div>
+    <div class="nav-logo-text">Travel<span>Gen</span> AI</div>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link active" href="index.html">Home</a>
+    <a class="nav-link" href="flights.html">✈ Flights</a>
+    <a class="nav-link" href="trains.html">🚂 Trains</a>
+    <a class="nav-link" href="buses.html">🚌 Tours</a>
+    <a class="nav-link" href="analytics.html">📊 Analytics</a>
+    <a class="nav-link" href="dashboard.html">Dashboard</a>
+    <a class="nav-link" href="admin.html">Admin</a>
+    <a class="nav-link" href="contact.html">Contact</a>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:8px">
+      <div class="notif-btn-wrap">
+        <button class="btn-sm btn-ghost" style="font-size:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px" onclick="toggleNotif(event)">🔔</button>
+        <div class="notif-badge" id="notif-count">5</div>
+      </div>
+      <button class="btn-sm btn-ghost" style="font-size:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px" onclick="openWishlist()">❤️</button>
+      <button class="btn-sm btn-ghost" id="dark-toggle" style="font-size:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px" onclick="toggleDarkMode()">🌙</button>
+      <a class="nav-cta" href="payment.html">Book Now</a>
+    </div>
+  </div>
+  <button id="hamburger-btn" onclick="toggleMobile()">☰</button>
+</nav>
+
+<div id="mobile-drawer">
+  <a class="nav-link" href="index.html">Home</a>
+  <a class="nav-link" href="flights.html">✈ Flights</a>
+  <a class="nav-link" href="trains.html">🚂 Trains</a>
+  <a class="nav-link" href="buses.html">🚌 Tours</a>
+  <a class="nav-link" href="dashboard.html">Dashboard</a>
+  <a class="nav-link" href="contact.html">Contact</a>
+</div>
+
+<!-- Notifications -->
+<div id="notif-panel">
+  <div class="notif-header">
+    <span class="notif-title">🔔 Notifications</span>
+    <button class="btn-sm btn-ghost" style="font-size:11px" onclick="clearNotifs()">Mark all read</button>
+  </div>
+  <div id="notif-list">
+    <div class="notif-item"><div class="notif-icon" style="background:rgba(0,255,136,0.1)">✅</div><div class="notif-content"><div class="notif-msg"><strong>Booking Confirmed!</strong> IndiGo 6E-208 DEL→BOM on Jun 15</div><div class="notif-time">2 min ago</div></div></div>
+    <div class="notif-item"><div class="notif-icon" style="background:rgba(0,245,255,0.1)">📉</div><div class="notif-content"><div class="notif-msg"><strong>Price Drop:</strong> Mumbai→Goa flights dropped ₹800</div><div class="notif-time">1 hr ago</div></div></div>
+    <div class="notif-item"><div class="notif-icon" style="background:rgba(255,107,0,0.1)">⚠️</div><div class="notif-content"><div class="notif-msg"><strong>Train Delayed:</strong> 12951 Mumbai Rajdhani +28 min</div><div class="notif-time">3 hr ago</div></div></div>
+    <div class="notif-item"><div class="notif-icon" style="background:rgba(191,0,255,0.1)">🎁</div><div class="notif-content"><div class="notif-msg"><strong>320 Points Earned</strong> from your last booking</div><div class="notif-time">Yesterday</div></div></div>
+  </div>
+</div>
+
+<!-- Wishlist Modal -->
+<div class="modal-overlay" id="wishlist-modal">
+  <div class="modal" style="max-width:480px">
+    <button class="modal-close" onclick="closeModal('wishlist-modal')">✕</button>
+    <div style="font-weight:700;font-size:18px;margin-bottom:6px">❤️ My Wishlist</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:20px">Saved destinations & packages</div>
+    <div id="wishlist-items"></div>
+    <a class="btn-primary" href="flights.html" style="display:block;text-align:center;margin-top:16px;text-decoration:none">Continue Browsing</a>
+  </div>
+</div>
+
+<!-- Fare Calendar Modal -->
+<div class="modal-overlay" id="fare-cal-modal">
+  <div class="modal" style="max-width:500px">
+    <button class="modal-close" onclick="closeModal('fare-cal-modal')">✕</button>
+    <div style="font-weight:700;font-size:18px;margin-bottom:6px">📅 AI Fare Calendar</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px">Best prices for DEL → BOM · June 2025</div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px">
+      <div style="text-align:center;font-size:10px;color:var(--text-muted);padding:4px">Sun</div>
+      <div style="text-align:center;font-size:10px;color:var(--text-muted);padding:4px">Mon</div>
+      <div style="text-align:center;font-size:10px;color:var(--text-muted);padding:4px">Tue</div>
+      <div style="text-align:center;font-size:10px;color:var(--text-muted);padding:4px">Wed</div>
+      <div style="text-align:center;font-size:10px;color:var(--text-muted);padding:4px">Thu</div>
+      <div style="text-align:center;font-size:10px;color:var(--text-muted);padding:4px">Fri</div>
+      <div style="text-align:center;font-size:10px;color:var(--text-muted);padding:4px">Sat</div>
+    </div>
+    <div id="fare-cal-grid" class="price-cal"></div>
+  </div>
+</div>
+
+<!-- Boarding Pass Modal -->
+<div class="modal-overlay" id="boarding-pass-modal">
+  <div class="modal" style="max-width:560px">
+    <button class="modal-close" onclick="closeModal('boarding-pass-modal')">✕</button>
+    <div style="font-weight:700;font-size:18px;margin-bottom:20px;text-align:center">✈ Boarding Pass</div>
+    <div class="boarding-pass">
+      <div class="bp-header">
+        <div><div class="bp-airline">IndiGo</div><div style="font-size:12px;color:var(--text-muted)">6E-208</div></div>
+        <div style="text-align:right"><div class="badge badge-green">Confirmed</div><div style="font-size:11px;color:var(--text-muted);margin-top:4px">Economy</div></div>
+      </div>
+      <div class="bp-body">
+        <div style="text-align:center"><div class="bp-city">DEL</div><div class="bp-city-name" style="font-size:12px;color:var(--text-muted)">Delhi · T3</div><div style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-top:8px">06:00</div></div>
+        <div style="text-align:center;font-size:24px;color:var(--text-muted)">✈</div>
+        <div style="text-align:center"><div class="bp-city">BOM</div><div class="bp-city-name" style="font-size:12px;color:var(--text-muted)">Mumbai · T2</div><div style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-top:8px">08:25</div></div>
+      </div>
+      <div class="bp-footer">
+        <div><div class="bp-detail">Passenger</div><div class="bp-detail-val">ISHAN SHARMA</div></div>
+        <div><div class="bp-detail">Flight</div><div class="bp-detail-val">6E-208</div></div>
+        <div><div class="bp-detail">Seat</div><div class="bp-detail-val">12A</div></div>
+        <div><div class="bp-detail">Gate</div><div class="bp-detail-val">A24</div></div>
+      </div>
+      <div style="padding:16px 24px;border-top:2px dashed rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:11px;color:var(--text-muted)">Boarding</div><div style="font-weight:700;font-size:16px;color:var(--green)">05:30</div></div>
+        <div class="qr-placeholder">▦</div>
+        <div style="text-align:right"><div style="font-size:11px;color:var(--text-muted)">Date</div><div style="font-weight:700;font-size:14px">Jun 15, 2025</div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn-primary" style="flex:1" onclick="showToast('⬇ Downloaded!','success');closeModal('boarding-pass-modal')">⬇ Download</button>
+      <button class="btn-outline" style="flex:1" onclick="showToast('📧 Sent!','info');closeModal('boarding-pass-modal')">📧 Email</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Hero ── -->
+<section id="hero" style="min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;text-align:center;padding:80px 24px 60px;position:relative">
+  <canvas id="hero-canvas" style="position:absolute;inset:0;pointer-events:none"></canvas>
+  <div class="hero-content" style="position:relative;z-index:2;max-width:800px">
+    <div class="hero-badge">✦ Powered by Claude AI &nbsp;|&nbsp; ✦ 3M+ Trips Booked</div>
+    <h1 class="hero-title">Travel at the<br/><span class="gradient">Speed of AI</span></h1>
+    <p class="hero-sub">The world's first fully AI-powered travel platform. Book flights, trains, and luxury tours — while our AI predicts the cheapest fares and builds perfect itineraries.</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="flights.html">✈ Find Flights</a>
+      <button class="btn-outline" onclick="openChat()">🤖 Ask AI Assistant</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── Search widget ── -->
+<div style="padding:0 24px;max-width:1100px;margin:0 auto;position:relative;z-index:2">
+  <div class="search-widget anim-up">
+    <div class="mode-tabs" style="display:flex;gap:4px;margin-bottom:20px;flex-wrap:wrap">
+      <button class="mode-tab active" onclick="setMode('flights',this)">✈ Flights</button>
+      <button class="mode-tab" onclick="setMode('trains',this)">🚂 Trains</button>
+      <button class="mode-tab" onclick="setMode('buses',this)">🚌 Buses</button>
+      <button class="mode-tab" onclick="setMode('hotels',this)">🏨 Hotels</button>
+      <button class="mode-tab" onclick="setMode('packages',this)">🌴 Packages</button>
+    </div>
+    <div class="trip-radio-group" id="trip-types" style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="trip-radio active" onclick="setTrip('one-way',this)">One Way</button>
+      <button class="trip-radio" onclick="setTrip('round-trip',this)">Round Trip</button>
+      <button class="trip-radio" onclick="setTrip('multi-city',this)">Multi City</button>
+    </div>
+    <div class="search-row" style="display:grid;grid-template-columns:1fr auto 1fr 1fr 1fr;gap:12px;align-items:end">
+      <div class="form-group"><label class="form-label" id="from-label">From</label><input class="form-input" id="from-input" placeholder="Delhi (DEL)" list="airport-list"/></div>
+      <div style="display:flex;align-items:flex-end;padding-bottom:4px"><button class="swap-btn" onclick="swapLocations()">⇄</button></div>
+      <div class="form-group"><label class="form-label" id="to-label">To</label><input class="form-input" id="to-input" placeholder="Mumbai (BOM)" list="airport-list"/></div>
+      <div class="form-group"><label class="form-label" id="depart-label">Depart</label><input class="form-input" id="depart-date" type="date"/></div>
+      <div class="form-group"><label class="form-label">Passengers</label><select class="form-input form-select"><option>1 Adult</option><option>2 Adults</option><option>2 Adults, 1 Child</option><option>4 Adults</option></select></div>
+    </div>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:12px;align-items:center">
+      <span style="font-size:12px;color:var(--text-muted)">🤖 AI price prediction active</span>
+      <button class="btn-primary" id="search-btn" onclick="handleSearch()">🔍 Search</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Stats ── -->
+<div class="stats-row" style="max-width:1100px;margin:0 auto">
+  <div class="stat-card anim-up"><div class="stat-num" data-target="3200000">0</div><div class="stat-label">Happy Travelers</div></div>
+  <div class="stat-card anim-up" style="animation-delay:0.1s"><div class="stat-num" data-target="180">0</div><div class="stat-label">Destinations</div></div>
+  <div class="stat-card anim-up" style="animation-delay:0.2s"><div class="stat-num" data-target="99">0</div><div class="stat-label">% AI Accuracy</div></div>
+  <div class="stat-card anim-up" style="animation-delay:0.3s"><div class="stat-num" data-target="4800">0</div><div class="stat-label">Routes Available</div></div>
+</div>
+
+<!-- ── Destinations ── -->
+<div style="padding:0 24px 80px;max-width:1200px;margin:0 auto;position:relative;z-index:1">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:16px">
+    <div><div class="section-eyebrow">✦ AI-Curated Deals</div><h2 class="section-title">Trending <span class="gradient">Destinations</span></h2></div>
+    <a class="btn-sm btn-ghost" href="flights.html">View All →</a>
+  </div>
+  <div class="dest-grid">
+    <div class="dest-card anim-up"><div class="dest-bg">🗼</div><div class="dest-overlay"><div class="dest-name">Paris</div><div class="dest-country">France, Europe</div><div class="dest-price">From ₹52,000</div><div style="display:flex;gap:6px;margin-top:8px"><span class="badge badge-cyan">Romance</span><span class="badge badge-purple">Culture</span></div></div></div>
+    <div class="dest-card anim-up" style="animation-delay:0.1s"><div class="dest-bg">🗾</div><div class="dest-overlay"><div class="dest-name">Tokyo</div><div class="dest-country">Japan, Asia</div><div class="dest-price">From ₹48,000</div><div style="display:flex;gap:6px;margin-top:8px"><span class="badge badge-green">Tech</span><span class="badge badge-orange">Food</span></div></div></div>
+    <div class="dest-card anim-up" style="animation-delay:0.2s"><div class="dest-bg">🌴</div><div class="dest-overlay"><div class="dest-name">Bali</div><div class="dest-country">Indonesia, SE Asia</div><div class="dest-price">From ₹28,000</div><div style="display:flex;gap:6px;margin-top:8px"><span class="badge badge-purple">Beach</span><span class="badge badge-cyan">Adventure</span></div></div></div>
+    <div class="dest-card anim-up" style="animation-delay:0.3s"><div class="dest-bg">🏔️</div><div class="dest-overlay"><div class="dest-name">Manali</div><div class="dest-country">Himachal, India</div><div class="dest-price">From ₹4,500</div><div style="display:flex;gap:6px;margin-top:8px"><span class="badge badge-green">Mountains</span><span class="badge badge-orange">Snow</span></div></div></div>
+    <div class="dest-card anim-up" style="animation-delay:0.4s"><div class="dest-bg">🏙️</div><div class="dest-overlay"><div class="dest-name">Dubai</div><div class="dest-country">UAE, Middle East</div><div class="dest-price">From ₹18,000</div><div style="display:flex;gap:6px;margin-top:8px"><span class="badge badge-pink">Luxury</span><span class="badge badge-cyan">Shopping</span></div></div></div>
+    <div class="dest-card anim-up" style="animation-delay:0.5s"><div class="dest-bg">🛕</div><div class="dest-overlay"><div class="dest-name">Varanasi</div><div class="dest-country">UP, India</div><div class="dest-price">From ₹1,800</div><div style="display:flex;gap:6px;margin-top:8px"><span class="badge badge-orange">Pilgrimage</span><span class="badge badge-purple">Culture</span></div></div></div>
+  </div>
+</div>
+
+<!-- ── AI Features ── -->
+<div style="padding:80px 24px;background:rgba(255,255,255,0.01);border-top:1px solid var(--card-border);border-bottom:1px solid var(--card-border);position:relative;z-index:1">
+  <div style="max-width:1100px;margin:0 auto">
+    <div style="text-align:center;margin-bottom:56px"><div class="section-eyebrow">✦ AI-Powered Features</div><h2 class="section-title">Intelligence Built For <span class="gradient">Every Journey</span></h2></div>
+    <div class="grid-3 anim-up">
+      <div class="card" style="text-align:center;padding:32px 24px"><div style="font-size:40px;margin-bottom:16px">🤖</div><h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;margin-bottom:10px">AI Price Predictor</h3><p style="font-size:13px;color:var(--text-muted);line-height:1.7">ML models analyse 500M+ fare data points to find the best booking window — saving up to 47%.</p><button class="btn-sm btn-cyan" style="margin-top:16px" onclick="showFareCalendar()">View Fare Calendar →</button></div>
+      <div class="card" style="text-align:center;padding:32px 24px"><div style="font-size:40px;margin-bottom:16px">🗺️</div><h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;margin-bottom:10px">Smart Itinerary Builder</h3><p style="font-size:13px;color:var(--text-muted);line-height:1.7">Tell our AI your budget and interests. Get a day-by-day itinerary with bookings, restaurants, and hidden gems.</p><button class="btn-sm btn-purple" style="margin-top:16px" onclick="openChat()">Ask AI to Plan →</button></div>
+      <div class="card" style="text-align:center;padding:32px 24px"><div style="font-size:40px;margin-bottom:16px">⚡</div><h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;margin-bottom:10px">Instant Booking</h3><p style="font-size:13px;color:var(--text-muted);line-height:1.7">Book flights, trains and buses in under 60 seconds with real-time seat availability and instant confirmation.</p><a class="btn-sm btn-green" href="flights.html" style="margin-top:16px;display:inline-block">Book Now →</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Testimonials ── -->
+<div style="padding:80px 24px;position:relative;z-index:1;max-width:1200px;margin:0 auto">
+  <div style="text-align:center;margin-bottom:48px"><div class="section-eyebrow">✦ Traveler Reviews</div><h2 class="section-title">Loved by <span class="gradient-purple">2M+ Travelers</span></h2></div>
+  <div class="grid-3 anim-up">
+    <div class="testimonial-card"><div class="testimonial-quote">"</div><p class="testimonial-text">The AI predicted my flight would drop ₹1,800 if I waited 3 days. It did! Saved ₹3,600 on my round trip. Genuinely the smartest travel platform I've used.</p><div class="testimonial-author"><div class="testimonial-avatar">RS</div><div><div class="testimonial-name">Rahul Sharma</div><div class="testimonial-meta">Delhi → Bangkok · Mar 2025</div><div class="stars">★★★★★</div></div></div></div>
+    <div class="testimonial-card"><div class="testimonial-quote">"</div><p class="testimonial-text">Booked the Char Dham Yatra for my parents. The AI assistant helped plan the entire trip including hotel suggestions near temples. Absolutely flawless!</p><div class="testimonial-author"><div class="testimonial-avatar">PM</div><div><div class="testimonial-name">Priya Mehta</div><div class="testimonial-meta">Char Dham Yatra · Apr 2025</div><div class="stars">★★★★★</div></div></div></div>
+    <div class="testimonial-card"><div class="testimonial-quote">"</div><p class="testimonial-text">The IRCTC-style booking is the cleanest I've seen. PNR status, live tracking, seat selection — all in one place. Even booked Tatkal for a last-minute trip!</p><div class="testimonial-author"><div class="testimonial-avatar">AK</div><div><div class="testimonial-name">Aditya Kumar</div><div class="testimonial-meta">Mumbai Rajdhani · May 2025</div><div class="stars">★★★★★</div></div></div></div>
+  </div>
+</div>
+
+<!-- ── Newsletter ── -->
+<div style="padding:80px 24px;text-align:center;position:relative;z-index:1">
+  <div style="max-width:560px;margin:0 auto"><div class="section-eyebrow">✦ Stay Updated</div><h2 class="section-title" style="margin-bottom:16px">Get <span class="gradient-green">AI Travel Alerts</span></h2><p style="font-size:14px;color:var(--text-muted);margin-bottom:28px">Flash deals, price drop alerts and AI-curated recommendations straight to your inbox.</p><div style="display:flex;gap:10px;max-width:400px;margin:0 auto"><input class="form-input" style="flex:1" placeholder="your@email.com"/><button class="btn-primary" style="flex-shrink:0" onclick="showToast('🎉 Subscribed! Deal alerts active.','success')">Subscribe</button></div></div>
+</div>
+
+<!-- ── Footer ── -->
+<footer>
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="footer-grid">
+      <div><a class="nav-logo" href="index.html" style="margin-bottom:14px;display:flex"><div class="nav-logo-icon">✈</div><div class="nav-logo-text">Travel<span>Gen</span> AI</div></a><p class="footer-desc">The world's most advanced AI-powered travel platform. Flights, trains, buses and curated tours — all in one intelligent ecosystem.</p><div class="social-row"><a class="social-btn" href="#">𝕏</a><a class="social-btn" href="#">f</a><a class="social-btn" href="#">in</a><a class="social-btn" href="#">▶</a></div></div>
+      <div><div class="footer-heading">Services</div><div class="footer-links"><a class="footer-link" href="flights.html">Flight Booking</a><a class="footer-link" href="trains.html">Train Booking</a><a class="footer-link" href="buses.html">Bus & Tours</a><a class="footer-link" href="buses.html">Holiday Packages</a></div></div>
+      <div><div class="footer-heading">Company</div><div class="footer-links"><span class="footer-link">About Us</span><span class="footer-link">Careers</span><span class="footer-link">Press Kit</span><a class="footer-link" href="contact.html">Contact</a></div></div>
+      <div><div class="footer-heading">Support</div><div class="footer-links"><span class="footer-link">Help Center</span><a class="footer-link" href="trains.html">PNR Status</a><span class="footer-link">Cancellations</span><span class="footer-link">Terms of Service</span></div></div>
+    </div>
+    <div class="footer-bottom"><span>© 2025 TravelGen AI. All rights reserved.</span><span>Made with ✦ and Claude AI</span></div>
+  </div>
+</footer>
+
+<!-- AI Chatbot -->
+<button id="chat-btn" onclick="openChat()">🤖</button>
+<div id="chat-window">
+  <div class="chat-header">
+    <div style="display:flex;align-items:center;gap:10px"><div class="chat-avatar">✦</div><div><div class="chat-name">TravelGen AI</div><div class="chat-status"><span class="chat-status-dot"></span> Online · Claude-powered</div></div></div>
+    <div style="display:flex;align-items:center;gap:8px"><span class="chat-model-tag">claude-sonnet</span><button class="chat-close" onclick="closeChat()">✕</button></div>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="msg-row"><div class="msg-icon ai">✦</div><div class="msg-bubble ai">Hello! I'm TravelGen AI, powered by Claude. I can help you plan trips, find the cheapest fares, and build perfect itineraries. Where would you like to travel?</div></div>
+  </div>
+  <div class="quick-prompts" id="quick-prompts">
+    <button class="quick-prompt" onclick="sendQuick('Cheapest flight to Bali')">Cheapest Bali flight</button>
+    <button class="quick-prompt" onclick="sendQuick('Plan 7-day Europe trip')">7-day Europe trip</button>
+    <button class="quick-prompt" onclick="sendQuick('Best trains from Delhi to Mumbai')">Delhi→Mumbai trains</button>
+    <button class="quick-prompt" onclick="sendQuick('Budget trip to Goa in December')">Goa in December</button>
+  </div>
+  <div class="chat-input-area">
+    <div class="chat-input-row">
+      <button class="chat-input-btn">📎</button>
+      <input class="chat-input" id="chat-input" type="text" placeholder="Ask anything about travel…" onkeydown="if(event.key==='Enter')sendMessage()" oninput="updateSendBtn()"/>
+      <button class="chat-input-btn">🎙</button>
+      <button class="chat-send inactive" id="chat-send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="airport-list">
+  <option value="Delhi (DEL)"/><option value="Mumbai (BOM)"/><option value="Bengaluru (BLR)"/><option value="Chennai (MAA)"/><option value="Kolkata (CCU)"/><option value="Hyderabad (HYD)"/><option value="Pune (PNQ)"/><option value="Goa (GOI)"/><option value="Dubai (DXB)"/><option value="Singapore (SIN)"/><option value="London (LHR)"/><option value="New York (JFK)"/><option value="Paris (CDG)"/><option value="Tokyo (NRT)"/>
+</datalist>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/globe.js"></script>
+<script src="assets/js/chatbot.js"></script>
+<script>
+  // Set today's date
+  document.getElementById('depart-date').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Payment — TravelGen AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="assets/css/style.css"/>
+  <link rel="stylesheet" href="assets/css/animations.css"/>
+  <link rel="stylesheet" href="assets/css/pages.css"/>
+</head>
+<body>
+<canvas id="particles-canvas"></canvas><div class="cyber-grid"></div>
+<div id="scroll-progress"></div><div id="toast-container"></div>
+
+<nav id="navbar">
+  <a class="nav-logo" href="index.html"><div class="nav-logo-icon">✈</div><div class="nav-logo-text">Travel<span>Gen</span> AI</div></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Home</a>
+    <a class="nav-link" href="flights.html">✈ Flights</a>
+    <a class="nav-link" href="trains.html">🚂 Trains</a>
+    <a class="nav-link" href="buses.html">🚌 Tours</a>
+    <a class="nav-link" href="dashboard.html">Dashboard</a>
+    <a class="nav-link active" href="payment.html">💳 Payment</a>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:8px">
+      <button class="btn-sm btn-ghost" id="dark-toggle" style="font-size:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px" onclick="toggleDarkMode()">🌙</button>
+    </div>
+  </div>
+  <button id="hamburger-btn" onclick="toggleMobile()">☰</button>
+</nav>
+<div id="mobile-drawer"><a class="nav-link" href="index.html">Home</a><a class="nav-link" href="flights.html">Flights</a><a class="nav-link" href="trains.html">Trains</a></div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="success-modal">
+  <div class="modal" style="max-width:480px;text-align:center">
+    <div style="font-size:64px;margin-bottom:16px">🎉</div>
+    <h2 style="font-family:var(--font-display);font-size:24px;font-weight:800;margin-bottom:8px">Booking Confirmed!</h2>
+    <p style="color:var(--text-muted);font-size:14px;margin-bottom:20px">Your ticket has been sent to your email and WhatsApp.</p>
+    <div style="background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.2);border-radius:12px;padding:16px;margin-bottom:24px">
+      <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--green)">TG8422</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Booking Reference</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <a href="dashboard.html" class="btn-primary" style="flex:1;text-align:center;text-decoration:none">View Bookings</a>
+      <a href="index.html" class="btn-outline" style="flex:1;text-align:center;text-decoration:none">Back Home</a>
+    </div>
+  </div>
+</div>
+
+<div class="page-header" style="padding-top:84px">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px">
+    <a class="btn-sm btn-ghost" href="javascript:history.back()">← Back</a>
+    <div><div class="section-eyebrow">✦ Secure Checkout</div><h1 class="section-title" style="font-size:28px">Complete Your <span class="gradient">Booking</span></h1></div>
+  </div>
+</div>
+
+<div class="page-body">
+  <!-- Progress -->
+  <div style="display:flex;gap:0;margin-bottom:28px;background:rgba(255,255,255,0.03);border-radius:12px;padding:4px;max-width:480px">
+    <div style="flex:1;text-align:center;padding:10px;border-radius:8px;background:linear-gradient(135deg,rgba(0,245,255,0.15),rgba(0,128,255,0.1));font-size:12px;font-weight:700;color:var(--cyan)">1 · Review</div>
+    <div id="step-payment" style="flex:1;text-align:center;padding:10px;border-radius:8px;font-size:12px;font-weight:600;color:var(--text-muted)">2 · Payment</div>
+    <div id="step-confirm" style="flex:1;text-align:center;padding:10px;border-radius:8px;font-size:12px;font-weight:600;color:var(--text-muted)">3 · Confirm</div>
+  </div>
+
+  <div class="payment-layout">
+    <!-- Left: Passenger + Payment -->
+    <div>
+      <div class="card" style="padding:24px;margin-bottom:20px">
+        <div style="font-weight:700;font-size:16px;margin-bottom:20px">👤 Passenger Details</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" placeholder="As on ID proof"/></div>
+          <div class="form-group"><label class="form-label">Age</label><input class="form-input" type="number" placeholder="25"/></div>
+          <div class="form-group"><label class="form-label">Gender</label><select class="form-input form-select"><option>Male</option><option>Female</option><option>Other</option></select></div>
+          <div class="form-group"><label class="form-label">ID Type</label><select class="form-input form-select"><option>Aadhaar</option><option>PAN Card</option><option>Passport</option><option>Voter ID</option></select></div>
+          <div class="form-group"><label class="form-label">Mobile</label><input class="form-input" type="tel" placeholder="+91 9876543210"/></div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="you@email.com"/></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:24px">
+        <div style="font-weight:700;font-size:16px;margin-bottom:20px">💳 Payment Method</div>
+        <div class="payment-methods" style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px">
+          <div class="payment-method selected" id="pm-card" onclick="selectPayment('card')">
+            <div class="payment-method-icon">💳</div>
+            <div class="payment-method-info"><div class="payment-method-name">Credit / Debit Card</div><div class="payment-method-desc">Visa, Mastercard, RuPay, Amex</div></div>
+            <span class="badge badge-green">0% Fee</span>
+          </div>
+          <div class="payment-method" id="pm-upi" onclick="selectPayment('upi')">
+            <div class="payment-method-icon">📱</div>
+            <div class="payment-method-info"><div class="payment-method-name">UPI</div><div class="payment-method-desc">GPay, PhonePe, Paytm, BHIM</div></div>
+            <span class="badge badge-cyan">Instant</span>
+          </div>
+          <div class="payment-method" id="pm-netbanking" onclick="selectPayment('netbanking')">
+            <div class="payment-method-icon">🏦</div>
+            <div class="payment-method-info"><div class="payment-method-name">Net Banking</div><div class="payment-method-desc">All major Indian banks</div></div>
+          </div>
+          <div class="payment-method" id="pm-wallet" onclick="selectPayment('wallet')">
+            <div class="payment-method-icon">👛</div>
+            <div class="payment-method-info"><div class="payment-method-name">Wallets</div><div class="payment-method-desc">Paytm, Mobikwik, Amazon Pay</div></div>
+          </div>
+        </div>
+
+        <!-- Card form -->
+        <div id="payment-form-card">
+          <div class="card-preview">
+            <div class="card-chip"></div>
+            <div class="card-num-display" id="card-num-display">•••• •••• •••• ••••</div>
+            <div class="card-holder-display" id="card-holder-display">CARDHOLDER NAME</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="form-group"><label class="form-label">Card Number</label><input class="form-input" style="letter-spacing:0.12em;font-family:var(--font-mono)" maxlength="19" placeholder="1234 5678 9012 3456" oninput="formatCardNum(this)"/></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div class="form-group"><label class="form-label">Expiry</label><input class="form-input" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)"/></div>
+              <div class="form-group"><label class="form-label">CVV</label><input class="form-input" placeholder="•••" maxlength="3" type="password"/></div>
+            </div>
+            <div class="form-group"><label class="form-label">Name on Card</label><input class="form-input" placeholder="As on card" oninput="updateCardHolder(this.value)"/></div>
+          </div>
+        </div>
+
+        <!-- UPI form -->
+        <div id="payment-form-upi" style="display:none">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px" class="upi-apps">
+            <div class="upi-app" onclick="selectUPI(this)"><div class="upi-app-icon">G</div><div class="upi-app-name">GPay</div></div>
+            <div class="upi-app" onclick="selectUPI(this)"><div class="upi-app-icon">📱</div><div class="upi-app-name">PhonePe</div></div>
+            <div class="upi-app" onclick="selectUPI(this)"><div class="upi-app-icon">💙</div><div class="upi-app-name">Paytm</div></div>
+            <div class="upi-app" onclick="selectUPI(this)"><div class="upi-app-icon">₹</div><div class="upi-app-name">BHIM</div></div>
+          </div>
+          <div class="form-group"><label class="form-label">Or Enter UPI ID</label><input class="form-input" placeholder="yourname@upi" style="font-family:var(--font-mono)"/></div>
+          <div style="text-align:center;margin:20px 0"><div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Or scan QR code</div><div style="width:120px;height:120px;border:2px solid rgba(0,245,255,0.2);border-radius:12px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:48px;background:rgba(255,255,255,0.02)">📲</div></div>
+        </div>
+
+        <!-- Net Banking -->
+        <div id="payment-form-netbanking" style="display:none">
+          <div class="form-group"><label class="form-label">Select Bank</label><select class="form-input form-select"><option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option><option>Axis Bank</option><option>Kotak Mahindra Bank</option><option>Punjab National Bank</option></select></div>
+        </div>
+
+        <!-- Wallet -->
+        <div id="payment-form-wallet" style="display:none">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" class="upi-apps">
+            <div class="upi-app" onclick="selectUPI(this)"><div class="upi-app-icon">💙</div><div class="upi-app-name">Paytm</div></div>
+            <div class="upi-app" onclick="selectUPI(this)"><div class="upi-app-icon">🛒</div><div class="upi-app-name">Amazon Pay</div></div>
+            <div class="upi-app" onclick="selectUPI(this)"><div class="upi-app-icon">📦</div><div class="upi-app-name">Mobikwik</div></div>
+          </div>
+        </div>
+
+        <button id="pay-btn" class="btn-primary" style="width:100%;margin-top:20px;padding:16px;font-size:16px" onclick="processPayment()">🔒 Pay & Confirm Booking</button>
+        <div style="text-align:center;font-size:11px;color:var(--text-muted);margin-top:10px">🛡️ 256-bit SSL · PCI-DSS Level 1 Certified · 3D Secure</div>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="order-summary">
+      <div style="font-weight:700;font-size:16px;margin-bottom:20px">📋 Booking Summary</div>
+      <div style="background:rgba(0,245,255,0.04);border:1px solid rgba(0,245,255,0.12);border-radius:12px;padding:14px;margin-bottom:20px">
+        <div style="font-size:12px;color:var(--text-muted)">Flight</div>
+        <div style="font-weight:700;font-size:15px;margin-top:4px">Delhi → Mumbai</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px">IndiGo 6E-208 · Economy · Jun 15, 2025</div>
+      </div>
+      <div class="summary-row"><span style="color:var(--text-muted)">Base Fare</span><span>₹4,850</span></div>
+      <div class="summary-row"><span style="color:var(--text-muted)">Fuel Surcharge</span><span>₹420</span></div>
+      <div class="summary-row"><span style="color:var(--text-muted)">Airport Tax</span><span>₹280</span></div>
+      <div class="summary-row"><span style="color:var(--text-muted)">Convenience Fee</span><span>₹150</span></div>
+      <div class="summary-row"><span style="color:var(--text-muted)">GST (5%)</span><span>₹285</span></div>
+      <div class="summary-total"><span>Total</span><span style="color:var(--cyan)">₹5,985</span></div>
+      <div class="gst-note">GST Invoice available after payment</div>
+      <div style="margin-top:16px;padding:12px;background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.15);border-radius:10px">
+        <div style="font-size:12px;color:var(--green);font-weight:700">💰 AI Saved You ₹1,200</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">vs booking without TravelGen AI</div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="form-group"><label class="form-label">Promo Code</label>
+          <div style="display:flex;gap:8px">
+            <input class="form-input" id="coupon-input" placeholder="TRAVELGEN20" style="flex:1"/>
+            <button class="btn-sm btn-cyan" onclick="applyCoupon(document.getElementById('coupon-input'))">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/payment.js"></script>
+<script>
+  function processPayment() {
+    const btn = document.getElementById('pay-btn');
+    btn.textContent = '🔄 Processing…'; btn.disabled = true;
+    document.getElementById('step-payment').style.background = 'linear-gradient(135deg,rgba(0,245,255,0.15),rgba(0,128,255,0.1))';
+    document.getElementById('step-payment').style.color = 'var(--cyan)';
+    setTimeout(() => {
+      btn.textContent = '🔒 Pay & Confirm Booking'; btn.disabled = false;
+      document.getElementById('step-confirm').style.background = 'linear-gradient(135deg,rgba(0,255,136,0.15),rgba(0,200,100,0.1))';
+      document.getElementById('step-confirm').style.color = 'var(--green)';
+      document.getElementById('success-modal').classList.add('open');
+      showToast('🎉 Booking Confirmed! Check your email.', 'success');
+    }, 2200);
+  }
+</script>
+</body></html>

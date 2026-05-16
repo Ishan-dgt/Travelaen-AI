@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Analytics — TravelGen AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css"/>
+  <link rel="stylesheet" href="assets/css/animations.css"/>
+  <link rel="stylesheet" href="assets/css/pages.css"/>
+</head>
+<body>
+<canvas id="particles-canvas"></canvas><div class="cyber-grid"></div>
+<div id="scroll-progress"></div><div id="toast-container"></div>
+
+<nav id="navbar">
+  <a class="nav-logo" href="index.html"><div class="nav-logo-icon">✈</div><div class="nav-logo-text">Travel<span>Gen</span> AI</div></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Home</a>
+    <a class="nav-link" href="flights.html">✈ Flights</a>
+    <a class="nav-link" href="trains.html">🚂 Trains</a>
+    <a class="nav-link" href="buses.html">🚌 Tours</a>
+    <a class="nav-link active" href="analytics.html">📊 Analytics</a>
+    <a class="nav-link" href="dashboard.html">Dashboard</a>
+    <a class="nav-link" href="admin.html">Admin</a>
+    <a class="nav-link" href="contact.html">Contact</a>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:8px">
+      <button class="btn-sm btn-ghost" id="dark-toggle" style="font-size:16px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px" onclick="toggleDarkMode()">🌙</button>
+      <a class="nav-cta" href="payment.html">Book Now</a>
+    </div>
+  </div>
+  <button id="hamburger-btn" onclick="toggleMobile()">☰</button>
+</nav>
+<div id="mobile-drawer"><a class="nav-link" href="index.html">Home</a><a class="nav-link" href="admin.html">Admin</a></div>
+
+<div class="page-header" style="padding-top:84px">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <a class="btn-sm btn-ghost" href="index.html">← Home</a>
+    <div style="flex:1"><div class="section-eyebrow">✦ Data Intelligence</div><h1 class="section-title" style="font-size:28px">Travel <span class="gradient">Analytics</span></h1></div>
+    <div style="display:flex;gap:8px">
+      <select class="form-input form-select" style="width:auto;font-size:12px" id="analytics-period" onchange="refreshAnalytics()">
+        <option>Last 30 Days</option><option>Last 90 Days</option><option>This Year</option><option>All Time</option>
+      </select>
+      <button class="btn-sm btn-cyan" onclick="showToast('📥 Exporting PDF report…','info')">⬇ Export PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="page-body">
+  <!-- KPI Metrics -->
+  <div class="analytics-grid">
+    <div class="metric-card">
+      <div class="metric-icon" style="background:rgba(0,245,255,0.1)">💰</div>
+      <div class="metric-val" style="color:var(--cyan)">₹1.28Cr</div>
+      <div class="metric-label">Revenue (MTD)</div>
+      <div class="metric-bar"><div class="metric-bar-fill" style="width:78%;background:linear-gradient(90deg,var(--cyan),var(--blue))"></div></div>
+      <div class="trend-row"><span class="trend-up">↑ 18.4%</span><span style="color:var(--text-muted)"> vs last month</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background:rgba(0,255,136,0.1)">📋</div>
+      <div class="metric-val" style="color:var(--green)">8,420</div>
+      <div class="metric-label">Total Bookings (MTD)</div>
+      <div class="metric-bar"><div class="metric-bar-fill" style="width:65%;background:linear-gradient(90deg,var(--green),#00CCAA)"></div></div>
+      <div class="trend-row"><span class="trend-up">↑ 24%</span><span style="color:var(--text-muted)"> growth</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background:rgba(191,0,255,0.1)">👥</div>
+      <div class="metric-val" style="color:var(--purple)">32,140</div>
+      <div class="metric-label">Active Users</div>
+      <div class="metric-bar"><div class="metric-bar-fill" style="width:55%;background:linear-gradient(90deg,var(--purple),var(--pink))"></div></div>
+      <div class="trend-row"><span class="trend-up">↑ 8.2%</span><span style="color:var(--text-muted)"> MoM growth</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background:rgba(255,107,0,0.1)">⭐</div>
+      <div class="metric-val" style="color:var(--orange)">4.87</div>
+      <div class="metric-label">Avg Rating</div>
+      <div class="metric-bar"><div class="metric-bar-fill" style="width:97%;background:linear-gradient(90deg,var(--orange),#FFD700)"></div></div>
+      <div class="trend-row"><span class="trend-up">↑ 0.12</span><span style="color:var(--text-muted)"> improvement</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background:rgba(0,245,255,0.1)">💳</div>
+      <div class="metric-val" style="color:var(--cyan)">₹15,220</div>
+      <div class="metric-label">Avg Booking Value</div>
+      <div class="metric-bar"><div class="metric-bar-fill" style="width:62%;background:linear-gradient(90deg,var(--cyan),var(--blue))"></div></div>
+      <div class="trend-row"><span class="trend-up">↑ 6.3%</span><span style="color:var(--text-muted)"> vs last period</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background:rgba(0,255,136,0.1)">🔄</div>
+      <div class="metric-val" style="color:var(--green)">68.4%</div>
+      <div class="metric-label">Repeat Booking Rate</div>
+      <div class="metric-bar"><div class="metric-bar-fill" style="width:68%;background:linear-gradient(90deg,var(--green),#00CCAA)"></div></div>
+      <div class="trend-row"><span class="trend-up">↑ 4.1%</span><span style="color:var(--text-muted)"> retention</span></div>
+    </div>
+  </div>
+
+  <!-- Main charts -->
+  <div class="analytics-big-grid">
+    <div class="chart-card">
+      <div class="chart-title">Revenue & Bookings Trend
+        <div style="display:flex;gap:8px"><span class="badge badge-cyan">Revenue</span><span class="badge badge-green">Bookings</span></div>
+      </div>
+      <canvas id="analytics-main-chart" height="200"></canvas>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="chart-card" style="flex:1"><div class="chart-title">Platform Split</div><canvas id="analytics-platform-chart" height="150"></canvas></div>
+      <div class="chart-card" style="flex:1"><div class="chart-title">Conversion Funnel</div><canvas id="analytics-funnel-chart" height="150"></canvas></div>
+    </div>
+  </div>
+
+  <!-- AI Insights -->
+  <div style="margin-bottom:20px">
+    <div style="font-weight:700;font-size:16px;margin-bottom:14px;display:flex;align-items:center;gap:8px">🤖 AI Insights <span class="badge badge-purple">Powered by Claude</span></div>
+    <div class="grid-3">
+      <div class="insight-card"><div class="insight-label">Price Prediction</div><div class="insight-text">DEL→BOM fares expected to rise 23% in 14 days due to school vacation demand. Recommend accelerating bookings now.</div></div>
+      <div class="insight-card"><div class="insight-label">Peak Season Alert</div><div class="insight-text">Manali & Shimla packages will see 3× demand in June. Current inventory: 40% remaining. Consider +15–18% pricing.</div></div>
+      <div class="insight-card"><div class="insight-label">Churn Risk</div><div class="insight-text">820 users haven't booked in 90+ days. Targeted email with 12% off predicted to achieve 34% re-engagement.</div></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:20px">
+    <!-- Heatmap -->
+    <div class="chart-card">
+      <div class="chart-title">Booking Activity Heatmap (Last 12 months)</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">Each cell = 1 week · hover for details</div>
+      <div id="heatmap-container" class="heatmap-grid"></div>
+      <div style="display:flex;gap:12px;margin-top:10px;align-items:center">
+        <span style="font-size:11px;color:var(--text-muted)">Less</span>
+        <div class="heatmap-cell heat-0" style="width:12px;height:12px;min-width:12px"></div>
+        <div class="heatmap-cell heat-1" style="width:12px;height:12px;min-width:12px"></div>
+        <div class="heatmap-cell heat-2" style="width:12px;height:12px;min-width:12px"></div>
+        <div class="heatmap-cell heat-3" style="width:12px;height:12px;min-width:12px"></div>
+        <div class="heatmap-cell heat-4" style="width:12px;height:12px;min-width:12px"></div>
+        <span style="font-size:11px;color:var(--text-muted)">More</span>
+      </div>
+    </div>
+    <!-- Top routes -->
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Routes by Revenue</div>
+      <div id="top-routes-list" style="display:flex;flex-direction:column;gap:10px;margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- Demographics & device -->
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="chart-card"><div class="chart-title">User Demographics</div><canvas id="analytics-demo-chart" height="200"></canvas></div>
+    <div class="chart-card"><div class="chart-title">Device & Platform Usage</div><canvas id="analytics-device-chart" height="200"></canvas></div>
+  </div>
+
+  <!-- Real-time feed -->
+  <div class="chart-card">
+    <div class="chart-title">Real-time Booking Stream
+      <div class="live-indicator"><div class="live-dot"></div><span style="font-size:12px;color:var(--green)">LIVE</span></div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="booking-table" style="margin-top:8px">
+        <thead><tr><th>Time</th><th>User</th><th>Route</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody id="realtime-table"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/analytics.js"></script>
+<script>initAnalytics();</script>
+</body></html>

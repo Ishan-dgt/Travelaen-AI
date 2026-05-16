@@ -1,0 +1,42 @@
+{
+  "name": "travelgen-ai",
+  "version": "1.0.0",
+  "description": "AI-powered travel booking platform — flights, IRCTC-style trains, buses & tours with Claude AI chatbot",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve . --listen 8080",
+    "dev": "npx live-server --port=8080 --open=index.html",
+    "lint": "echo 'No build step required — pure HTML/CSS/JS'"
+  },
+  "keywords": [
+    "travel",
+    "booking",
+    "flights",
+    "trains",
+    "irctc",
+    "ai",
+    "claude",
+    "anthropic",
+    "india",
+    "vanilla-js",
+    "html5",
+    "css3"
+  ],
+  "author": "Ishan Sharma",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/travelgen-ai.git"
+  },
+  "homepage": "https://yourusername.github.io/travelgen-ai",
+  "dependencies": {},
+  "devDependencies": {},
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}
